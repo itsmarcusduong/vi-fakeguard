@@ -48,11 +48,21 @@ pip install -e ".[audit]"
 python scripts/run_audit.py
 ```
 
+Baselines (M3). The CPU baselines run on GitHub Actions (`results/m3_baselines` branch); the
+transformer runs on a Kaggle T4 (`kaggle/m3_transformer` branch):
+
+```bash
+pip install -e ".[baselines]"
+python scripts/run_baselines.py
+pip install -e ".[transformer]"   # needs PyTorch and a GPU
+python scripts/run_transformer.py
+```
+
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `src/vi_fakeguard/` | library code: metrics, data audit checks |
+| `src/vi_fakeguard/` | library code: metrics, data audit, article split loader, baselines, fine-tuning loop |
 | `tests/` | unit tests and repository guards |
 | `scripts/` | experiment runners (`run_*.py`), release helpers, Kaggle bridge |
 | `docs/decisions/` | decision records |

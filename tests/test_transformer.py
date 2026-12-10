@@ -1,0 +1,67 @@
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parents[1]
+
+
+def _load(name):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_median_seed_and_summary():
+    run = _load("run_transformer")
+    per_seed = {
+        "13": {"dev": {"macro_f1": 0.5}, "test": {"macro_f1": 0.40}},
+        "42": {"dev": {"macro_f1": 0.7}, "test": {"macro_f1": 0.45}},
+        "87": {"dev": {"macro_f1": 0.6}, "test": {"macro_f1": 0.50}},
+    }
+    assert run.median_seed(per_seed) == "87"
+    assert run.summary(per_seed, "test") == {"mean": 0.45, "min": 0.40, "max": 0.50}
+
+
+def test_finetune_learns_toy_task_and_keeps_best_epoch():
+    torch = pytest.importorskip("torch")
+    from vi_fakeguard.transformer import FinetuneConfig, finetune, predict
+
+    vocab = {w: i + 2 for i, w in enumerate(["a", "b", "c", "d", "e", "f"])}
+
+    class Tokenizer:  # word -> id, pad 0, cls 1
+        def __call__(self, texts, truncation, max_length, padding, return_tensors):
+            ids = [[1] + [vocab[w] for w in t.split()][: max_length - 1] for t in texts]
+            width = max(map(len, ids))
+            pad = [x + [0] * (width - len(x)) for x in ids]
+            mask = [[1] * len(x) + [0] * (width - len(x)) for x in ids]
+            return _Batch(input_ids=torch.tensor(pad), attention_mask=torch.tensor(mask))
+
+    class _Batch(dict):
+        def to(self, device):
+            return _Batch({k: v.to(device) for k, v in self.items()})
+
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.emb = torch.nn.EmbeddingBag(len(vocab) + 2, 3, mode="sum")
+
+        def forward(self, input_ids, attention_mask):
+            weights = attention_mask.float()
+            return type("Out", (), {"logits": self.emb(input_ids, per_sample_weights=weights)})
+
+    texts = ["a b", "c d", "e f"] * 10
+    labels = [0, 1, 2] * 10
+    cfg = FinetuneConfig(epochs=3, lr=0.5, batch_size=4, warmup_share=0.1, seed=1)
+    model, history, dev_pred = finetune(
+        Model(), Tokenizer(), (texts, labels), (texts[:3], labels[:3]), cfg, torch.device("cpu")
+    )
+    assert [h["epoch"] for h in history] == [1, 2, 3]
+    assert sum(h["selected"] for h in history) == 1
+    best = max(history, key=lambda h: h["dev_macro_f1"])
+    assert best["selected"] and best["dev_macro_f1"] == 1.0
+    assert dev_pred == [0, 1, 2]
+    assert predict(model, Tokenizer(), ["c d", "a b"], cfg, torch.device("cpu")) == [1, 0]

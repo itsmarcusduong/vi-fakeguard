@@ -1,6 +1,6 @@
 import pytest
 
-from vi_fakeguard.metrics import accuracy, macro_f1, paired_group_bootstrap
+from vi_fakeguard.metrics import accuracy, macro_f1, paired_group_bootstrap, per_label_f1
 
 GOLD = [0, 0, 0, 1, 1, 2]
 PRED = [0, 0, 1, 1, 0, 0]
@@ -58,3 +58,7 @@ def test_groups_are_resampled_whole():
 def test_single_group_raises():
     with pytest.raises(ValueError, match="two groups"):
         paired_group_bootstrap([0, 1], [0, 1], [0, 1], [7, 7], [0, 1])
+
+
+def test_per_label_f1_matches_hand_calculation():
+    assert per_label_f1(GOLD, PRED, [0, 1, 2]) == pytest.approx([4 / 7, 1 / 2, 0.0])

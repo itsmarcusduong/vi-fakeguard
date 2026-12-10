@@ -23,12 +23,8 @@ def accuracy(gold: Sequence[int], pred: Sequence[int]) -> float:
     return sum(g == p for g, p in zip(gold, pred, strict=True)) / len(gold)
 
 
-def macro_f1(gold: Sequence[int], pred: Sequence[int], labels: Sequence[int]) -> float:
-    """Unweighted mean of per-label F1. A label with no gold and no predicted row scores 0.
-
-    ``labels`` is explicit so that a model which never predicts one class is still penalised, and
-    so that bootstrap resamples keep the same set of classes.
-    """
+def per_label_f1(gold: Sequence[int], pred: Sequence[int], labels: Sequence[int]) -> list[float]:
+    """F1 of each label in ``labels``, in that order. A label never gold nor predicted scores 0."""
     _check(gold, pred)
     if not labels:
         raise ValueError("labels is empty")
@@ -40,6 +36,16 @@ def macro_f1(gold: Sequence[int], pred: Sequence[int], labels: Sequence[int]) ->
         tp = sum(g == label and p == label for g, p in zip(gold, pred, strict=True))
         wrong = sum((g == label) != (p == label) for g, p in zip(gold, pred, strict=True))
         scores.append(2 * tp / (2 * tp + wrong) if tp else 0.0)
+    return scores
+
+
+def macro_f1(gold: Sequence[int], pred: Sequence[int], labels: Sequence[int]) -> float:
+    """Unweighted mean of per-label F1.
+
+    ``labels`` is explicit so that a model which never predicts one class is still penalised, and
+    so that bootstrap resamples keep the same set of classes.
+    """
+    scores = per_label_f1(gold, pred, labels)
     return sum(scores) / len(scores)
 
 
