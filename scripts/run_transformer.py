@@ -50,8 +50,11 @@ def finetune_seeds(
     tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision)
     per_seed = {}
     for cfg in cfgs:
+        # Deterministic runs need the plain ("eager") attention: the default fused attention has
+        # no deterministic backward pass on GPU (M3.1 Amendment 2). M3 used the default.
+        extra = {"attn_implementation": "eager"} if cfg.deterministic else {}
         model = AutoModelForSequenceClassification.from_pretrained(
-            model_name, revision=revision, num_labels=3
+            model_name, revision=revision, num_labels=3, **extra
         )
         start = time.perf_counter()
         model, history, dev_pred = finetune(
