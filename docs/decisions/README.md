@@ -1,0 +1,6 @@
+# Decision records
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](ADR-0001-dataset-and-task.md) | Claim verification on ViFactCheck, text only | Accepted |
+| [0002](ADR-0002-solo-workflow.md) | Solo workflow with protocols merged before runs | Accepted |
