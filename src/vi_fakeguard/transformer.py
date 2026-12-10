@@ -25,9 +25,16 @@ class FinetuneConfig:
     warmup_share: float = 0.1
     weight_decay: float = 0.01
     seed: int = 42
+    # M3.1 Amendment 1: deterministic GPU kernels so that a re-run gives identical predictions.
+    deterministic: bool = False
 
 
-def set_seed(seed: int) -> None:
+def set_seed(seed: int, deterministic: bool = False) -> None:
+    """Seed every generator; with ``deterministic``, also force deterministic kernels.
+
+    Deterministic cuBLAS needs ``CUBLAS_WORKSPACE_CONFIG`` set before CUDA starts (the runner
+    sets it).
+    """
     import numpy as np
     import torch
 
@@ -35,6 +42,11 @@ def set_seed(seed: int) -> None:
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.benchmark = not deterministic
+    torch.backends.cudnn.deterministic = deterministic
+    # warn_only: an op without a deterministic kernel warns instead of stopping the run; the M3.1
+    # gate checks determinism directly by comparing two re-runs.
+    torch.use_deterministic_algorithms(deterministic, warn_only=True)
 
 
 def _batches(n: int, size: int, order: Sequence[int] | None = None):
@@ -83,7 +95,7 @@ def finetune(
     from torch.optim.lr_scheduler import LambdaLR
 
     texts, labels = train
-    set_seed(cfg.seed)
+    set_seed(cfg.seed, cfg.deterministic)
     model.to(device)
     no_decay = ("bias", "LayerNorm.weight", "layer_norm.weight")
     groups = [

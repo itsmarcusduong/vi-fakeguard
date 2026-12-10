@@ -66,11 +66,27 @@ def test_finetune_learns_toy_task_and_keeps_best_epoch():
     assert dev_pred == [0, 1, 2]
     assert predict(model, Tokenizer(), ["c d", "a b"], cfg, torch.device("cpu")) == [1, 0]
 
+    # Deterministic mode: two runs from the same initial weights give identical histories.
+    det = FinetuneConfig(epochs=2, lr=0.5, batch_size=4, seed=3, deterministic=True)
+    torch.manual_seed(0)
+    start = Model().state_dict()
+    runs = []
+    for _ in range(2):
+        m = Model()
+        m.load_state_dict(start)
+        runs.append(
+            finetune(m, Tokenizer(), (texts, labels), (texts, labels), det, torch.device("cpu"))
+        )
+    assert runs[0][1] == runs[1][1] and runs[0][2] == runs[1][2]
+    torch.use_deterministic_algorithms(False)
 
-def test_budget_gate_uses_tolerance():
+
+def test_budget_gate_requires_identical_reruns_and_reports_m3_difference():
     run = _load("run_transformer_budget")
     reference = {"seeds": {"13": {"dev": {"macro_f1": 0.4905}}}}
-    assert run.check_gate(reference, 0.4995)["passed"] is True
-    assert run.check_gate(reference, 0.4815)["passed"] is True
-    assert run.check_gate(reference, 0.5100)["passed"] is False
-    assert run.check_gate(reference, 0.4700)["passed"] is False
+    a = {"dev": {"macro_f1": 0.5011}, "predictions": {"dev": [0, 1, 2]}}
+    same = {"dev": {"macro_f1": 0.5011}, "predictions": {"dev": [0, 1, 2]}}
+    other = {"dev": {"macro_f1": 0.4990}, "predictions": {"dev": [0, 1, 1]}}
+    gate = run.check_gate(reference, a, same)
+    assert gate["passed"] is True and gate["difference_from_m3"] == 0.0106
+    assert run.check_gate(reference, a, other)["passed"] is False

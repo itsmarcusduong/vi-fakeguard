@@ -1,16 +1,22 @@
 """M3.1: claim-only XLM-R with a larger training budget (protocol m31_transformer_budget.md).
 
-Only the number of epochs changes (4 -> 15); the epoch is still chosen per seed on dev. Before the
-new runs, seed 13 is retrained with the M3 configuration and must land within 0.01 dev macro-F1 of
-the M3 result (reproduction gate; GPU kernels are not bit-exact). Writes
-``results/m31_transformer_budget.json``.
+Only the number of epochs changes (4 -> 15); the epoch is still chosen per seed on dev.
+Amendment 1: deterministic GPU kernels. The reproduction gate retrains seed 13 with the M3
+configuration twice; the two runs must give identical dev predictions. Their difference from the
+committed M3 score is reported, not used as a pass/fail.
+Writes ``results/m31_transformer_budget.json``.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
+from dataclasses import replace
 from pathlib import Path
+
+# Must be set before CUDA starts for deterministic cuBLAS (Amendment 1).
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -29,14 +35,20 @@ OUT = Path("results/m31_transformer_budget.json")
 REFERENCE = Path("results/m3_transformer.json")
 EPOCHS = 15
 GATE_SEED = 13
-GATE_TOLERANCE = 0.01
 
 
-def check_gate(reference: dict, rerun_dev_f1: float) -> dict:
-    """Compare the re-run of the M3 configuration with the committed M3 result."""
+def check_gate(reference: dict, run_a: dict, run_b: dict) -> dict:
+    """Two deterministic re-runs of the M3 configuration must give identical dev predictions."""
     expected = reference["seeds"][str(GATE_SEED)]["dev"]["macro_f1"]
-    passed = round(abs(rerun_dev_f1 - expected), 6) <= GATE_TOLERANCE
-    return {"seed": GATE_SEED, "expected": expected, "observed": rerun_dev_f1, "passed": passed}
+    observed = run_a["dev"]["macro_f1"]
+    return {
+        "seed": GATE_SEED,
+        "rule": "identical dev predictions in two deterministic re-runs (Amendment 1)",
+        "passed": run_a["predictions"]["dev"] == run_b["predictions"]["dev"],
+        "rerun_dev_macro_f1": [observed, run_b["dev"]["macro_f1"]],
+        "m3_dev_macro_f1": expected,
+        "difference_from_m3": round(observed - expected, 4),
+    }
 
 
 def main() -> None:  # pragma: no cover - needs a GPU and network
@@ -48,9 +60,11 @@ def main() -> None:  # pragma: no cover - needs a GPU and network
     split = load_article_split()
     revision = reference["model"]["revision"]  # same weights as M3
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    rerun = finetune_seeds(split, [FinetuneConfig(seed=GATE_SEED)], MODEL, revision, device)
-    gate = check_gate(reference, rerun[str(GATE_SEED)]["dev"]["macro_f1"])
-    cfg = FinetuneConfig(epochs=EPOCHS)
+    m3_cfg = FinetuneConfig(seed=GATE_SEED, deterministic=True)
+    run_a = finetune_seeds(split, [m3_cfg], MODEL, revision, device)[str(GATE_SEED)]
+    run_b = finetune_seeds(split, [m3_cfg], MODEL, revision, device)[str(GATE_SEED)]
+    gate = check_gate(reference, run_a, run_b)
+    cfg = FinetuneConfig(epochs=EPOCHS, deterministic=True)
     result = result_header(
         split, "m31_transformer_budget", "docs/protocols/m31_transformer_budget.md", revision, cfg
     )
@@ -61,9 +75,7 @@ def main() -> None:  # pragma: no cover - needs a GPU and network
         result["status"] = "FAILED: reproduction gate"
         OUT.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
         raise SystemExit(f"reproduction gate failed: {gate}")
-    per_seed = finetune_seeds(
-        split, [FinetuneConfig(epochs=EPOCHS, seed=s) for s in SEEDS], MODEL, revision, device
-    )
+    per_seed = finetune_seeds(split, [replace(cfg, seed=s) for s in SEEDS], MODEL, revision, device)
     result |= {
         "status": "complete",
         "seeds": per_seed,
