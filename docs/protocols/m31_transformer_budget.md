@@ -37,3 +37,23 @@ If seeds again select the last epoch (15), this is reported and M3.1 ends; no fu
 ## Constraints and invalid run
 One Kaggle T4 run, under 1 hour. Invalid: gate failure, dataset or split mismatch, missing seeds or
 per-row predictions.
+
+## Amendment 1 (2026-12-11, after a failed gate; merged before the re-run)
+Run [48654501925](https://github.com/itsmarcusduong/vi-fakeguard/actions/runs/48654501925) stopped at
+the reproduction gate: seed 13 with the M3 configuration gave dev macro-F1 0.5011 against M3's
+0.4905 (difference 0.0106, limit 0.01). No 15-epoch model was trained. The numbers come from the
+Actions log; the workflow does not commit output when the kernel fails.
+
+Cause, not verified: GPU training was not deterministic (mixed precision, cuDNN/cuBLAS kernels,
+possibly a different Kaggle image). The 0.01 limit was set without measuring that noise; M3's seeds
+differ by up to 0.09 on dev.
+
+Changes, decided before any new run:
+- Deterministic kernels for every M3.1 training run (`torch.use_deterministic_algorithms`,
+  cuDNN deterministic, `CUBLAS_WORKSPACE_CONFIG=:4096:8`).
+- New gate: seed 13 with the M3 configuration is trained twice in the same job; the two runs must
+  give identical dev predictions. The difference from M3's 0.4905 is reported, not used to pass or
+  fail, because M3 ran without deterministic kernels.
+- Everything else (15 epochs, seeds, selection, comparisons, effect on M4) is unchanged. B3e now
+  differs from B3 in epochs and in deterministic kernels; the latter is not expected to change
+  scores beyond seed noise, and this is stated in the report.
