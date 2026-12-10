@@ -150,3 +150,59 @@ def test_analyse_on_synthetic_data():
     assert drop["ids_first_20"]["train"] == ["id0", "id1"]
     assert drop["exceeds_max_share"] is True
     assert out["evidence_in_context"]["train"] == 1.0
+
+
+def test_article_split_is_disjoint_deterministic_and_close_to_shares():
+    keys = [f"a{i // 5}" for i in range(1000)]  # 200 articles of 5 rows
+    first = audit.article_split(keys, "s1")
+    assert first == audit.article_split(list(reversed(keys)), "s1")
+    rows = {s: sum(first[k] == s for k in keys) for s in ("train", "dev", "test")}
+    assert rows == {"test": 200, "dev": 100, "train": 700}
+    assert first != audit.article_split(keys, "s2")
+
+
+def test_article_split_keeps_large_article_whole():
+    keys = ["big"] * 50 + [f"s{i}" for i in range(50)]
+    out = audit.article_split(keys, "x")
+    assert len(set(out)) == 51 and out["big"] in {"train", "dev", "test"}
+
+
+@pytest.mark.parametrize(("test", "dev"), [(0, 0.1), (0.2, 0), (0.6, 0.5)])
+def test_article_split_rejects_bad_shares(test, dev):
+    with pytest.raises(ValueError):
+        audit.article_split(["a"], "s", test, dev)
+
+
+def test_runner_article_split_pools_and_reassigns():
+    data = {
+        "train": _split(
+            [f"https://a.vn/{i // 2}" for i in range(40)],
+            [f"bài {i // 2}." for i in range(40)],
+            [i % 3 for i in range(40)],
+            [f"phát biểu {i}" for i in range(40)],
+        ),
+        "dev": _split(["https://a.vn/0"], ["bài 0."], [1], ["khác"]),
+        "test": _split(
+            ["https://a.vn/1", "https://b.vn/x"], ["bài 1.", "bài x."], [2, 0], ["y", "z"]
+        ),
+    }
+    data["dev"]["annotation_id"] = ["d0"]
+    data["test"]["annotation_id"] = ["t0", "t1"]
+    out = _run_audit().article_split(data)
+    assert sum(out["rows"].values()) == 43
+    assert all(v["keys"] == 0 for v in out["shared_articles"].values())
+    assert sorted(i for v in out["ids"].values() for i in v) == sorted(
+        [f"id{i}" for i in range(40)] + ["d0", "t0", "t1"]
+    )
+    assert sum(out["articles"].values()) == 21
+
+
+def test_runner_requires_unique_ids():
+    data = {
+        "train": {"annotation_id": [1], "index": [1]},
+        "test": {"annotation_id": [1], "index": [2]},
+    }
+    assert _run_audit().row_ids(data) == ("index", {"train": [1], "test": [2]})
+    data["test"]["index"] = [1]
+    with pytest.raises(SystemExit):
+        _run_audit().row_ids(data)

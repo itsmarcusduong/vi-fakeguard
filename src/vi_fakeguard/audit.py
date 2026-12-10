@@ -146,3 +146,28 @@ def canonical_split(name: str) -> str:
     if key not in _SPLIT_ALIASES:
         raise ValueError(f"unknown split name {name!r}")
     return _SPLIT_ALIASES[key]
+
+
+def article_split(
+    keys: Sequence[str], seed: str, test_share: float = 0.2, dev_share: float = 0.1
+) -> dict[str, str]:
+    """Assign every article key to ``test``, ``dev`` or ``train`` (ADR-0003).
+
+    Articles are ordered by ``sha256(seed:key)``; test takes articles until it holds at least
+    ``test_share`` of the rows, then dev until ``dev_share``, the rest go to train. The order does
+    not depend on library versions, so the split is the same on every machine.
+    """
+    if not keys:
+        raise ValueError("keys is empty")
+    if not (test_share > 0 and dev_share > 0 and test_share + dev_share < 1):
+        raise ValueError("shares must be positive and sum to less than 1")
+    rows = Counter(keys)
+    order = sorted(rows, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).hexdigest())
+    targets = (("test", test_share * len(keys)), ("dev", dev_share * len(keys)))
+    assignment, filled, stage = {}, 0, 0
+    for key in order:
+        while stage < len(targets) and filled >= targets[stage][1]:
+            stage, filled = stage + 1, 0
+        assignment[key] = targets[stage][0] if stage < len(targets) else "train"
+        filled += rows[key]
+    return assignment

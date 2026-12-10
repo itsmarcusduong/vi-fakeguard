@@ -18,7 +18,10 @@ from pathlib import Path
 from vi_fakeguard import audit
 
 DATASET = "tranthaihoa/vifactcheck"
-REVISION = os.environ.get("DATASET_REVISION", "main")  # pinned after the first run (protocol)
+# Pinned from the first run (run 48642653673, results/m2_audit.json); ADR-0003.
+REVISION = "2df623632299a3459ad95feeff9ac67d7205a42a"
+SPLIT_SEED = "vifactcheck-article-split-v1"
+SPLIT_OUT = Path("results/m2_split.json")
 OUT = Path("results/m2_audit.json")
 REQUIRED = ("Statement", "Context", "Evidence", "labels", "Url")
 THRESHOLDS = (0.8, 0.9, 0.95)
@@ -36,6 +39,8 @@ def load():  # pragma: no cover - needs network
     from huggingface_hub import HfApi
 
     info = HfApi().dataset_info(DATASET, revision=REVISION)
+    if info.sha != REVISION:
+        raise SystemExit(f"resolved {info.sha}, expected pinned {REVISION}")
     ds = load_dataset(DATASET, revision=info.sha)
     card = info.card_data.to_dict() if info.card_data else {}
     splits = {audit.canonical_split(name): ds[name] for name in ds}
@@ -95,6 +100,62 @@ def analyse(data: dict[str, dict[str, list]]) -> dict:
     }
 
 
+def row_ids(data: dict[str, dict[str, list]]) -> tuple[str, dict[str, list]]:
+    """The first id column that is unique over all splits together."""
+    for col in ("annotation_id", "index"):
+        if all(col in d for d in data.values()):
+            ids = {s: list(d[col]) for s, d in data.items()}
+            flat = [i for v in ids.values() for i in v]
+            if len(set(flat)) == len(flat):
+                return col, ids
+    raise SystemExit("no column identifies rows uniquely across splits")
+
+
+def article_split(data: dict[str, dict[str, list]]) -> dict:
+    """ADR-0003: pool all published splits and split again by article."""
+    id_col, ids = row_ids(data)
+    order = ("train", "dev", "test")
+    pooled = {
+        col: [v for s in order for v in data[s][col]]
+        for col in ("Url", "Context", "Statement", "labels")
+    }
+    pooled["id"] = [v for s in order for v in ids[s]]
+    pooled["published"] = [s for s in order for _ in ids[s]]
+    keys = [audit.article_key(u, c) for u, c in zip(pooled["Url"], pooled["Context"], strict=True)]
+    assignment = audit.article_split(keys, SPLIT_SEED)
+    split = [assignment[k] for k in keys]
+    names = ("train", "dev", "test")
+    rows_of = {s: [i for i, x in enumerate(split) if x == s] for s in names}
+    keys_of = {s: [keys[i] for i in rows_of[s]] for s in names}
+    statements = {s: [pooled["Statement"][i] for i in rows_of[s]] for s in names}
+    shared = audit.shared_keys(keys_of)
+    if any(v["keys"] for v in shared.values()):
+        raise SystemExit(f"article split is not disjoint: {shared}")
+    return {
+        "seed": SPLIT_SEED,
+        "id_column": id_col,
+        "rows": {s: len(r) for s, r in rows_of.items()},
+        "articles": {s: len(set(k)) for s, k in keys_of.items()},
+        "labels": {
+            s: dict(sorted(Counter(str(pooled["labels"][i]) for i in r).items()))
+            for s, r in rows_of.items()
+        },
+        "published_split_of_rows": {
+            s: dict(sorted(Counter(pooled["published"][i] for i in r).items()))
+            for s, r in rows_of.items()
+        },
+        "shared_articles": shared,
+        "exact_duplicate_statements": audit.exact_duplicates(statements),
+        "near_duplicate_statements": {
+            f"{s}->train": audit.near_duplicate_counts(
+                statements[s], statements["train"], THRESHOLDS
+            )
+            for s in ("dev", "test")
+        },
+        "ids": {s: sorted(pooled["id"][i] for i in r) for s, r in rows_of.items()},
+    }
+
+
 def main() -> None:  # pragma: no cover - needs network
     sha, license_, data = load()
     if set(data) != {"train", "dev", "test"}:
@@ -116,6 +177,14 @@ def main() -> None:  # pragma: no cover - needs network
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(OUT.read_text(encoding="utf-8"))
+    split = {k: result[k] for k in ("dataset", "git_commit", "created_utc", "environment")}
+    split |= {
+        "experiment": "m2_article_split",
+        "decision": "docs/decisions/ADR-0003-article-split.md",
+    }
+    split |= article_split(data)
+    SPLIT_OUT.write_text(json.dumps(split, indent=1) + "\n", encoding="utf-8")
+    print({k: split[k] for k in ("rows", "articles", "labels", "shared_articles")})
 
 
 if __name__ == "__main__":

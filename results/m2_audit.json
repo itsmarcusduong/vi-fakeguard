@@ -1,0 +1,271 @@
+{
+  "experiment": "m2_data_audit",
+  "protocol": "docs/protocols/m2_data_audit.md",
+  "dataset": {
+    "name": "tranthaihoa/vifactcheck",
+    "revision": "2df623632299a3459ad95feeff9ac67d7205a42a",
+    "card_license": "mit"
+  },
+  "git_commit": "16f026a8cebaef5ecf06177850af598eca4f102b",
+  "created_utc": "2026-12-10T20:45:05+00:00",
+  "environment": {
+    "python": "3.12.16",
+    "runner": "GitHub Actions 1000000530",
+    "run_id": "48643420786"
+  },
+  "checks": {
+    "rows": {
+      "train": 5062,
+      "test": 1447,
+      "dev": 723
+    },
+    "labels": {
+      "train": {
+        "0": 1751,
+        "1": 1658,
+        "2": 1653
+      },
+      "test": {
+        "0": 508,
+        "1": 468,
+        "2": 471
+      },
+      "dev": {
+        "0": 256,
+        "1": 244,
+        "2": 223
+      }
+    },
+    "missing_url": {
+      "train": 0,
+      "test": 0,
+      "dev": 0
+    },
+    "articles": {
+      "train": 1035,
+      "test": 758,
+      "dev": 496
+    },
+    "claims_per_article": {
+      "train": {
+        "1": 25,
+        "2": 81,
+        "3": 205,
+        "4": 301,
+        "5": 248,
+        "6": 116,
+        "7": 3,
+        "8": 3,
+        "9": 7,
+        "10": 1,
+        "11": 3,
+        "13": 3,
+        "14": 2,
+        "15": 2,
+        "16": 1,
+        "17": 2,
+        "18": 3,
+        "21": 2,
+        "22": 1,
+        "23": 1,
+        "24": 5,
+        "25": 6,
+        "26": 2,
+        "27": 3,
+        "28": 1,
+        "29": 3,
+        "30": 1,
+        "31": 1,
+        "32": 1,
+        "33": 1,
+        "37": 1
+      },
+      "test": {
+        "1": 360,
+        "2": 250,
+        "3": 104,
+        "4": 13,
+        "5": 7,
+        "6": 7,
+        "7": 4,
+        "8": 6,
+        "9": 3,
+        "10": 2,
+        "11": 1,
+        "12": 1
+      },
+      "dev": {
+        "1": 347,
+        "2": 107,
+        "3": 21,
+        "4": 12,
+        "5": 4,
+        "6": 4,
+        "7": 1
+      }
+    },
+    "shared_articles_by_url_or_context": {
+      "dev|test": {
+        "keys": 360,
+        "rows_dev": 536,
+        "rows_test": 732
+      },
+      "dev|train": {
+        "keys": 495,
+        "rows_dev": 721,
+        "rows_train": 2660
+      },
+      "test|train": {
+        "keys": 753,
+        "rows_test": 1433,
+        "rows_train": 3690
+      }
+    },
+    "shared_articles_by_context_only": {
+      "dev|test": {
+        "keys": 360,
+        "rows_dev": 536,
+        "rows_test": 732
+      },
+      "dev|train": {
+        "keys": 495,
+        "rows_dev": 721,
+        "rows_train": 2660
+      },
+      "test|train": {
+        "keys": 753,
+        "rows_test": 1433,
+        "rows_train": 3690
+      }
+    },
+    "urls_per_context": {
+      "train": {
+        "1": 1035
+      },
+      "test": {
+        "1": 758
+      },
+      "dev": {
+        "1": 496
+      }
+    },
+    "exact_duplicate_statements": {
+      "within_split_extra_rows": {
+        "train": 2,
+        "test": 0,
+        "dev": 0
+      },
+      "between_splits": {
+        "dev|test": {
+          "keys": 1,
+          "rows_dev": 1,
+          "rows_test": 1
+        },
+        "dev|train": {
+          "keys": 1,
+          "rows_dev": 1,
+          "rows_train": 1
+        },
+        "test|train": {
+          "keys": 1,
+          "rows_test": 1,
+          "rows_train": 1
+        }
+      }
+    },
+    "near_duplicate_statements": {
+      "test->train": {
+        "0.80": 50,
+        "0.90": 11,
+        "0.95": 6
+      },
+      "dev->train": {
+        "0.80": 35,
+        "0.90": 13,
+        "0.95": 6
+      }
+    },
+    "evidence_in_context": {
+      "train": 0.609,
+      "test": 0.6206,
+      "dev": 0.6183
+    },
+    "train_label_cues": {
+      "0": {
+        "rows": 1751,
+        "mean_words": 36.02170188463735,
+        "negation_share": 0.12964020559680184
+      },
+      "1": {
+        "rows": 1658,
+        "mean_words": 33.174306393244876,
+        "negation_share": 0.23039806996381182
+      },
+      "2": {
+        "rows": 1653,
+        "mean_words": 39.47973381730188,
+        "negation_share": 0.20810647307924984
+      }
+    },
+    "article_disjoint_drop": {
+      "rows": {
+        "test": 0,
+        "dev": 536,
+        "train": 4301
+      },
+      "share": {
+        "test": 0.0,
+        "dev": 0.7414,
+        "train": 0.8497
+      },
+      "ids_first_20": {
+        "test": [],
+        "dev": [
+          18220511,
+          18537674,
+          18192414,
+          18293756,
+          19638913,
+          19023702,
+          18321235,
+          19589350,
+          18934442,
+          18899943,
+          19629622,
+          19084673,
+          18596811,
+          18500132,
+          19022959,
+          18213505,
+          19591455,
+          19884096,
+          18807488,
+          19908558
+        ],
+        "train": [
+          19402113,
+          19807472,
+          19725173,
+          19021291,
+          19562993,
+          19006036,
+          19072402,
+          19871693,
+          18155435,
+          18934320,
+          18761818,
+          19540047,
+          19865824,
+          18404524,
+          19156012,
+          18775908,
+          19623859,
+          19644322,
+          19644009,
+          19938154
+        ]
+      },
+      "exceeds_max_share": true
+    }
+  }
+}

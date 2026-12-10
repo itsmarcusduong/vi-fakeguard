@@ -6,7 +6,8 @@ name: eval
 on:
   push:
     branches: ["results/**"]
-    paths: ["src/**", "scripts/**", "pyproject.toml", ".github/workflows/eval.yml"]
+    # No `paths` filter: a new results/<job> branch cut from main has no changed files and was
+    # skipped (the first M2 run had to be started by hand).
   workflow_dispatch:
 
 permissions:
@@ -18,6 +19,8 @@ concurrency:
 
 jobs:
   run:
+    # Docs-only commits on a results/* branch carry "[skip eval]" so the results are not re-run.
+    if: ${{ !contains(github.event.head_commit.message, '[skip eval]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,7 +37,7 @@ jobs:
           case "$job" in
             m2_audit) echo "extras=audit" >> "$GITHUB_OUTPUT"
                       echo "script=scripts/run_audit.py" >> "$GITHUB_OUTPUT"
-                      echo "output=results/m2_audit.json" >> "$GITHUB_OUTPUT" ;;
+                      echo "output=results/m2_audit.json results/m2_split.json" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::unknown eval job '$job'"; exit 1 ;;
           esac
           echo "job=$job" >> "$GITHUB_OUTPUT"

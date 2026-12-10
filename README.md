@@ -9,9 +9,25 @@ Vietnamese **claim verification**: given a statement and a news article, is the 
 Claim verification is narrower than "fake news detection": the system checks a claim against a text
 it is given. It does not decide on its own whether a piece of news is true.
 
+## Results so far
+
+**Data audit (M2, [report](docs/reports/v0.2.0.md)).** The published ViFactCheck splits were drawn per
+claim, so test articles were also in train. This project uses an article-disjoint split
+([ADR-0003](docs/decisions/ADR-0003-article-split.md)); numbers from the generator script
+`scripts/report_m2.py`:
+
+| | Published split | Article split (ADR-0003) |
+|---|---|---|
+| Articles (train / dev / test) | 1035 / 496 / 758 | 742 / 113 / 186 |
+| Rows (train / dev / test) | 5062 / 723 / 1447 | 5058 / 726 / 1448 |
+| Test articles also in train | 753 of 758 | 0 of 186 |
+| Test rows from those articles | 1433 (99.0%) | 0 |
+| Test statements with a near-duplicate in train (cosine >= 0.90) | 11 | 0 |
+
+No model has been trained yet.
+
 ## What this project will measure
 
-- Leakage first: whether claims from one article appear in more than one split.
 - How much a model can score from the claim alone, without reading any evidence.
 - Evidence-based models against that baseline, with intervals that resample whole articles.
 
