@@ -30,3 +30,43 @@ def test_split_ids_cover_every_row_once():
     _, split = report_m2.load()
     ids = [i for s in ("train", "dev", "test") for i in split["ids"][s]]
     assert len(ids) == len(set(ids)) == sum(split["rows"].values())
+
+
+_spec3 = importlib.util.spec_from_file_location("report_m3", ROOT / "scripts" / "report_m3.py")
+report_m3 = importlib.util.module_from_spec(_spec3)
+_spec3.loader.exec_module(report_m3)
+
+
+def test_m3_report_and_readme_tables_match_results():
+    base, trans = report_m3.load()
+    report = (ROOT / "docs" / "reports" / "v0.3.0.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m3.tables(base, trans):
+        assert table in report
+    for table in report_m3.readme_tables(base, trans):
+        assert table in readme
+
+
+def test_m3_stored_scores_equal_scores_recomputed_from_predictions():
+    from vi_fakeguard.metrics import accuracy, macro_f1
+
+    base, trans = report_m3.load()
+    for sid, system in report_m3.systems(base, trans).items():
+        for split in ("dev", "test"):
+            gold = base["rows"][split]["gold"]
+            pred = system["predictions"][split]
+            assert round(macro_f1(gold, pred, (0, 1, 2)), 4) == system[split]["macro_f1"], sid
+            assert round(accuracy(gold, pred), 4) == system[split]["accuracy"], sid
+
+
+def test_m3_tables_change_when_predictions_change():
+    base, trans = report_m3.load()
+    report = (ROOT / "docs" / "reports" / "v0.3.0.md").read_text(encoding="utf-8")
+    preds = base["systems"]["B1_tfidf_claim"]["predictions"]["test"]
+    preds[:50] = [(y + 1) % 3 for y in preds[:50]]
+    assert any(table not in report for table in report_m3.tables(base, trans))
+
+
+def test_m3_reference_follows_the_protocol_rule():
+    base, trans = report_m3.load()
+    assert report_m3.m4_reference(base, trans) == "B1"
