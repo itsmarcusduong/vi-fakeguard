@@ -1,0 +1,25 @@
+__pycache__/
+*.py[codz]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+
+# data, models and local working files are never committed
+data/
+checkpoints/
+*.pth
+*.pt
+*.safetensors
+local/
+results/tmp/
+kjob/
+kout/
