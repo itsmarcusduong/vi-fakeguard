@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Added
 - M2 data audit: article overlap, duplicate statements, evidence check, label cues (`scripts/run_audit.py`).
 - Article-disjoint re-split of ViFactCheck (ADR-0003), row ids in `results/m2_split.json`; dataset pinned to revision `2df6236`.
