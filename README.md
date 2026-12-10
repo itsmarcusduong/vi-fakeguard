@@ -21,21 +21,28 @@ The milestones and their done criteria are in [PLAN.md](PLAN.md); data and metri
 ## Quick start
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,audit]"
 ruff check . && ruff format --check . && pytest
+```
+
+Data audit (downloads ViFactCheck from Hugging Face, writes `results/m2_audit.json`):
+
+```bash
+pip install -e ".[audit]"
+python scripts/run_audit.py
 ```
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `src/vi_fakeguard/` | library code (metrics so far) |
+| `src/vi_fakeguard/` | library code: metrics, data audit checks |
 | `tests/` | unit tests and repository guards |
-| `scripts/` | release helpers and the Kaggle bridge |
+| `scripts/` | experiment runners (`run_*.py`), release helpers, Kaggle bridge |
 | `docs/decisions/` | decision records |
 | `docs/protocols/` | experiment protocols, merged before a run |
 | `docs/reports/` | one report per release |
-| `.github/workflows/` | `ci`, `release`, `kaggle`, `kaggle-collect` |
+| `.github/workflows/` | `ci`, `eval` (CPU runs on `results/**` branches), `release`, `kaggle`, `kaggle-collect` |
 
 ## Data and licence
 
