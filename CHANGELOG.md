@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+### Added
+- M3.1: claim-only XLM-R with 15 epochs and a reproduction gate (`scripts/run_transformer_budget.py`).
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
