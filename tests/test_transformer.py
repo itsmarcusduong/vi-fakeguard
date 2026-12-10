@@ -65,3 +65,12 @@ def test_finetune_learns_toy_task_and_keeps_best_epoch():
     assert best["selected"] and best["dev_macro_f1"] == 1.0
     assert dev_pred == [0, 1, 2]
     assert predict(model, Tokenizer(), ["c d", "a b"], cfg, torch.device("cpu")) == [1, 0]
+
+
+def test_budget_gate_uses_tolerance():
+    run = _load("run_transformer_budget")
+    reference = {"seeds": {"13": {"dev": {"macro_f1": 0.4905}}}}
+    assert run.check_gate(reference, 0.4995)["passed"] is True
+    assert run.check_gate(reference, 0.4815)["passed"] is True
+    assert run.check_gate(reference, 0.5100)["passed"] is False
+    assert run.check_gate(reference, 0.4700)["passed"] is False

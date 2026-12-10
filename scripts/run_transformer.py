@@ -37,24 +37,21 @@ def summary(per_seed: dict[str, dict], split: str) -> dict:
     return {"mean": round(statistics.mean(values), 4), "min": min(values), "max": max(values)}
 
 
-def main() -> None:  # pragma: no cover - needs a GPU and network
+def finetune_seeds(
+    split, cfgs, model_name, revision, device
+) -> dict[str, dict]:  # pragma: no cover
+    """Fine-tune one model per config on the claim; test is predicted once per config."""
     import torch
-    from huggingface_hub import HfApi
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-    from vi_fakeguard.data import load_article_split
     from vi_fakeguard.transformer import finetune, predict
 
-    split = load_article_split()  # reproduction gate
     train, dev, test = split["train"], split["dev"], split["test"]
-    revision = HfApi().model_info(MODEL).sha
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=revision)
+    tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision)
     per_seed = {}
-    for seed in SEEDS:
-        cfg = FinetuneConfig(seed=seed)
+    for cfg in cfgs:
         model = AutoModelForSequenceClassification.from_pretrained(
-            MODEL, revision=revision, num_labels=3
+            model_name, revision=revision, num_labels=3
         )
         start = time.perf_counter()
         model, history, dev_pred = finetune(
@@ -66,26 +63,49 @@ def main() -> None:  # pragma: no cover - needs a GPU and network
             device,
         )
         test_pred = predict(model, tokenizer, test["Statement"], cfg, device)
-        per_seed[str(seed)] = {
+        per_seed[str(cfg.seed)] = {
             "history": history,
             "seconds": round(time.perf_counter() - start, 1),
             "dev": scores(dev["labels"], dev_pred),
             "test": scores(test["labels"], test_pred),
             "predictions": {"dev": dev_pred, "test": test_pred},
         }
-        print(seed, per_seed[str(seed)]["dev"], per_seed[str(seed)]["test"], flush=True)
+        print(cfg.seed, per_seed[str(cfg.seed)]["dev"], per_seed[str(cfg.seed)]["test"], flush=True)
         del model
         torch.cuda.empty_cache()
-    result = {
-        "experiment": "m3_transformer",
-        "protocol": "docs/protocols/m3_baselines.md",
+    return per_seed
+
+
+def result_header(split, experiment: str, protocol: str, revision: str, cfg) -> dict:
+    return {
+        "experiment": experiment,
+        "protocol": protocol,
         "dataset": {"name": DATASET, "revision": REVISION, "split": "results/m2_split.json"},
         "model": {"name": MODEL, "revision": revision, "input": "Statement"},
-        "config": {k: v for k, v in asdict(FinetuneConfig()).items() if k != "seed"},
+        "config": {k: v for k, v in asdict(cfg).items() if k != "seed"},
         **provenance(),
-        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
         "gate": {s: len(split[s]["id"]) for s in ("train", "dev", "test")},
-        "rows": {"dev": rows_block(dev), "test": rows_block(test)},
+        "rows": {"dev": rows_block(split["dev"]), "test": rows_block(split["test"])},
+    }
+
+
+def main() -> None:  # pragma: no cover - needs a GPU and network
+    import torch
+    from huggingface_hub import HfApi
+
+    from vi_fakeguard.data import load_article_split
+
+    split = load_article_split()  # reproduction gate
+    revision = HfApi().model_info(MODEL).sha
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    per_seed = finetune_seeds(
+        split, [FinetuneConfig(seed=s) for s in SEEDS], MODEL, revision, device
+    )
+    result = result_header(
+        split, "m3_transformer", "docs/protocols/m3_baselines.md", revision, FinetuneConfig()
+    )
+    result |= {
+        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
         "seeds": per_seed,
         "representative_seed": median_seed(per_seed),
         "summary": {"dev": summary(per_seed, "dev"), "test": summary(per_seed, "test")},

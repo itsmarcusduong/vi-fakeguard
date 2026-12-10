@@ -68,6 +68,7 @@ pip install -e ".[baselines]"
 python scripts/run_baselines.py
 pip install -e ".[transformer]"   # needs PyTorch and a GPU
 python scripts/run_transformer.py
+python scripts/run_transformer_budget.py   # M3.1, 15 epochs
 ```
 
 ## Project layout
