@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   run:
+    # Docs-only commits on a results/* branch carry "[skip eval]" so the results are not re-run.
+    if: ${{ !contains(github.event.head_commit.message, '[skip eval]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

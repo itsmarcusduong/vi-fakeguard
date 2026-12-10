@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ### Added
 - M2 data audit: article overlap, duplicate statements, evidence check, label cues (`scripts/run_audit.py`).
+- Article-disjoint re-split of ViFactCheck (ADR-0003), row ids in `results/m2_split.json`; dataset pinned to revision `2df6236`.
+
+### Found
+- The published splits share articles: 99% of test rows come from articles also in train (`results/m2_audit.json`).
+
+### Fixed
+- `eval` workflow did not start on a new `results/**` branch (path filter removed).
 
 ## [0.1.0] - 2026-12-11
 
