@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Added
 - M3 baselines: article-split loader with reproduction gate, majority / TF-IDF baselines, claim-only transformer fine-tuning (`scripts/run_baselines.py`, `scripts/run_transformer.py`).
 - M3 results and report generator `scripts/report_m3.py` (intervals from per-row predictions).
