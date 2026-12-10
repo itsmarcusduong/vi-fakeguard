@@ -48,3 +48,11 @@ reported.
 - A URL key misses the same article republished under different URLs with edited text.
 - Near-duplicate similarity is lexical; paraphrases with different wording are not found.
 - The negation list is short and fixed in advance; it is a descriptive cue, not a classifier.
+
+## Amendment 1 (2026-12-11, after the first run)
+The first run (48642653673) triggered the stop rule: the article-disjoint fix would remove 85% of
+train and 74% of dev. The repository owner chose to pool the splits and split again by article
+(ADR-0003). The second run repeats every check above at the pinned revision; its audit numbers must
+equal the first run's, otherwise the run is invalid. It then writes the new split to
+`results/m2_split.json` and repeats checks 3-5 on it. The check-5 rule (report; ADR if more than 1%
+of test) applies to the new split.

@@ -7,11 +7,12 @@
 | Licence | MIT (card) | card, checked 2026-12-11 |
 | Labels | 0 Supported, 1 Refuted, 2 Not Enough Information | card, checked 2026-12-11 |
 | Size | 7,232 claims; train 5,062 / dev 723 / test 1,447 | paper table 9 (arXiv 2412.15308v1) |
-| Revision | not pinned yet (M2) | - |
+| Revision | `2df623632299a3459ad95feeff9ac67d7205a42a` | M2 run 48642653673 |
+| Split | article-disjoint re-split, ids in `results/m2_split.json` | ADR-0003 |
 
-Open points, to be settled by the M2 audit and not assumed:
-- The paper does not say whether splits are separated by article.
-- The paper states two different split ratios (6:2:2 and 7:1:2).
+Findings of the M2 audit (`results/m2_audit.json`):
+- The published splits are not separated by article: 99% of test rows come from articles that are
+  also in train. Models are trained and selected on the article-disjoint split of ADR-0003.
 - Refuted claims were written by editing evidence-based statements, so wording alone may reveal
   the label. No claim-only baseline is reported in the paper.
 

@@ -13,7 +13,7 @@ ruff check . ; ruff format --check . ; pytest
 1. Không bịa số liệu. Số trong README/CHANGELOG chỉ lấy từ `results/*.json` của lần chạy thật. Chưa đo thì ghi "not measured".
 2. Không rò rỉ dữ liệu: chia train/dev/test một lần, cố định seed, chỉ tune trên dev.
 3. Không commit dữ liệu, `.env`, token, checkpoint, index. Không dùng nhãn đáp án công khai để "tái hiện" kết quả.
-4. Chia và bootstrap theo bài báo, không theo từng câu.
+4. Chia và bootstrap theo bài báo, không theo từng câu. Split chính: ADR-0003 (`results/m2_split.json`).
    Mọi hàm đo (metric) có test so với giá trị tính tay. Sửa logic thì chạy lại test.
 5. Không sao chép code người khác; ghi nguồn và license của mọi dataset/model.
 6. Nói rõ điều gì chưa kiểm chứng.

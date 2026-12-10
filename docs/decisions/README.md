@@ -4,3 +4,4 @@
 |---|---|---|
 | [0001](ADR-0001-dataset-and-task.md) | Claim verification on ViFactCheck, text only | Accepted |
 | [0002](ADR-0002-solo-workflow.md) | Solo workflow with protocols merged before runs | Accepted |
+| [0003](ADR-0003-article-split.md) | Pool the published splits and split again by article | Accepted |
