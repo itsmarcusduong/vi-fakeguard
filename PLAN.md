@@ -1,0 +1,16 @@
+# Plan
+
+Milestones and done criteria, written before the work they describe. Criteria are not changed after
+results are seen; a new criterion goes into a new milestone. Status is updated only with a link to
+evidence.
+
+| Milestone | Release | Done when | Status |
+|---|---|---|---|
+| M1 Scaffold | v0.1.0 | CI green on `main`; metrics and the article-grouped bootstrap tested against hand-computed values | In progress (#1) |
+| M2 Data audit | v0.2.0 | from a real run in `results/`: row and label counts per split; exact and near-duplicate statements; articles shared between splits; pinned dataset revision. If any article is shared, an article-grouped split is defined by ADR before any model is trained | Planned |
+| M3 Baselines | v0.3.0 | protocol merged first; majority class, claim-only TF-IDF, claim+evidence TF-IDF and claim-only PhoBERT compared on dev; selected systems run once on test with article-level intervals | Planned |
+| M4 Evidence models | v0.4.0 | protocol merged first; PhoBERT with gold evidence and with retrieved evidence from the article, each against the claim-only baseline; one factor changed per variant; error analysis; decision rule applied once on test | Planned |
+| M5 Demo + model card | v1.0.0 | demo runs from a clean clone; model card states intended use and limits; README quick start verified | Planned |
+
+Out of scope: image or multimodal input, data collection or crawling, and judging news without a
+reference article (see ADR-0001).
