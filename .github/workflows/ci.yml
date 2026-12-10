@@ -20,7 +20,10 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install
-        run: pip install -e ".[dev,audit]"
+        run: pip install -e ".[dev,audit,baselines]"
+      - name: Install CPU torch (fine-tuning loop test)
+        if: matrix.python-version == '3.12'
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Lint
         run: ruff check .
       - name: Format check
