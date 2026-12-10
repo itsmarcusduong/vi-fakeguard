@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ### Added
 - M3 baselines: article-split loader with reproduction gate, majority / TF-IDF baselines, claim-only transformer fine-tuning (`scripts/run_baselines.py`, `scripts/run_transformer.py`).
+- M3 results and report generator `scripts/report_m3.py` (intervals from per-row predictions).
+
+### Found
+- A claim-only TF-IDF model scores 0.456 test macro-F1 (majority class 0.172); gold evidence and a claim-only XLM-R tie with it.
 
 ## [0.2.0] - 2026-12-11
 
