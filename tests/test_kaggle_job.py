@@ -1,6 +1,7 @@
 import ast
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -50,6 +51,9 @@ def test_info_prints_kernel_gpu_and_outputs(capsys, demo_job):
 
 
 def test_every_experiment_script_is_registered():
+    # GPU jobs run through the Kaggle registry, CPU jobs through the eval workflow.
+    eval_workflow = (ROOT / ".github" / "workflows" / "eval.yml").read_text(encoding="utf-8")
     registered = {job.script for job in kaggle_job.JOBS.values()}
+    registered |= set(re.findall(r"script=(scripts/run_\w+\.py)", eval_workflow))
     scripts = {f"scripts/{p.name}" for p in (ROOT / "scripts").glob("run_*.py")}
     assert scripts == registered

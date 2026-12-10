@@ -7,7 +7,7 @@ evidence.
 | Milestone | Release | Done when | Status |
 |---|---|---|---|
 | M1 Scaffold | v0.1.0 | CI green on `main`; metrics and the article-grouped bootstrap tested against hand-computed values | Done - #1, #2, [report](docs/reports/v0.1.0.md) |
-| M2 Data audit | v0.2.0 | from a real run in `results/`: row and label counts per split; exact and near-duplicate statements; articles shared between splits; pinned dataset revision. If any article is shared, an article-grouped split is defined by ADR before any model is trained | Planned |
+| M2 Data audit | v0.2.0 | from a real run in `results/`: row and label counts per split; exact and near-duplicate statements; articles shared between splits; pinned dataset revision. If any article is shared, an article-grouped split is defined by ADR before any model is trained | In progress (#4), protocol `docs/protocols/m2_data_audit.md` |
 | M3 Baselines | v0.3.0 | protocol merged first; majority class, claim-only TF-IDF, claim+evidence TF-IDF and claim-only PhoBERT compared on dev; selected systems run once on test with article-level intervals | Planned |
 | M4 Evidence models | v0.4.0 | protocol merged first; PhoBERT with gold evidence and with retrieved evidence from the article, each against the claim-only baseline; one factor changed per variant; error analysis; decision rule applied once on test | Planned |
 | M5 Demo + model card | v1.0.0 | demo runs from a clean clone; model card states intended use and limits; README quick start verified | Planned |

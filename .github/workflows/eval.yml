@@ -1,0 +1,60 @@
+name: eval
+
+# Runs a CPU experiment on real data and commits its results file back to the branch.
+# Trigger: push a branch named `results/<job>` (jobs listed below), or run manually on such a branch.
+# Results are only produced here (or by a documented run), never typed in by hand.
+on:
+  push:
+    branches: ["results/**"]
+    paths: ["src/**", "scripts/**", "pyproject.toml", ".github/workflows/eval.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Select job
+        id: job
+        run: |
+          job="${GITHUB_REF_NAME#results/}"
+          case "$job" in
+            m2_audit) echo "extras=audit" >> "$GITHUB_OUTPUT"
+                      echo "script=scripts/run_audit.py" >> "$GITHUB_OUTPUT"
+                      echo "output=results/m2_audit.json" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::unknown eval job '$job'"; exit 1 ;;
+          esac
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+      - name: Install
+        run: pip install -e ".[${{ steps.job.outputs.extras }}]"
+      - name: Run
+        run: python ${{ steps.job.outputs.script }}
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ${{ steps.job.outputs.output }}
+          if git diff --cached --quiet; then
+            echo "No change in results."
+          else
+            git commit -m "results(${{ steps.job.outputs.job }}): run ${{ github.run_id }} for ${GITHUB_SHA::7}"
+            git push
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ steps.job.outputs.job }}
+          path: results/

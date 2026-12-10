@@ -13,6 +13,8 @@ authors = [{ name = "Duong Minh Quang" }]
 dependencies = []
 
 [project.optional-dependencies]
+# M2 data audit (docs/protocols/m2_data_audit.md).
+audit = ["datasets>=3.0", "huggingface_hub>=0.24", "scikit-learn>=1.3"]
 dev = ["pytest", "pytest-cov", "ruff"]
 
 [tool.hatch.build.targets.wheel]

@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+### Added
+- M2 data audit: article overlap, duplicate statements, evidence check, label cues (`scripts/run_audit.py`).
+
 ## [0.1.0] - 2026-12-11
 
 ### Added
