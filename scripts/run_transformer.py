@@ -44,7 +44,7 @@ def finetune_seeds(
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-    from vi_fakeguard.transformer import finetune, predict
+    from vi_fakeguard.transformer import finetune, predict, seeded_model
 
     train, dev, test = split["train"], split["dev"], split["test"]
     tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision)
@@ -53,8 +53,12 @@ def finetune_seeds(
         # Deterministic runs need the plain ("eager") attention: the default fused attention has
         # no deterministic backward pass on GPU (M3.1 Amendment 2). M3 used the default.
         extra = {"attn_implementation": "eager"} if cfg.deterministic else {}
-        model = AutoModelForSequenceClassification.from_pretrained(
-            model_name, revision=revision, num_labels=3, **extra
+        # The head is initialised at random here, so the seed is set first (Amendment 3).
+        model = seeded_model(
+            lambda extra=extra: AutoModelForSequenceClassification.from_pretrained(
+                model_name, revision=revision, num_labels=3, **extra
+            ),
+            cfg,
         )
         start = time.perf_counter()
         model, history, dev_pred = finetune(

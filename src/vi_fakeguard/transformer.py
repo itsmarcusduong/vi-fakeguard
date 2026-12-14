@@ -48,6 +48,16 @@ def set_seed(seed: int, deterministic: bool = False) -> None:
     torch.use_deterministic_algorithms(deterministic)
 
 
+def seeded_model(make_model: Callable, cfg: FinetuneConfig):
+    """Seed every generator, then build the model.
+
+    The classification head of a pretrained encoder is initialised at random when the model is
+    built, so the seed must be set before that, not only before training (M3.1 Amendment 3).
+    """
+    set_seed(cfg.seed, cfg.deterministic)
+    return make_model()
+
+
 def _batches(n: int, size: int, order: Sequence[int] | None = None):
     order = list(order) if order is not None else list(range(n))
     for start in range(0, n, size):

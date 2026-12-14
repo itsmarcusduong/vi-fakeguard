@@ -90,3 +90,17 @@ def test_budget_gate_requires_identical_reruns_and_reports_m3_difference():
     gate = run.check_gate(reference, a, same)
     assert gate["passed"] is True and gate["difference_from_m3"] == 0.0106
     assert run.check_gate(reference, a, other)["passed"] is False
+
+
+def test_seeded_model_makes_initialisation_depend_on_the_seed_only():
+    torch = pytest.importorskip("torch")
+    from vi_fakeguard.transformer import FinetuneConfig, seeded_model
+
+    cfg = FinetuneConfig(seed=13)
+    first = seeded_model(lambda: torch.nn.Linear(4, 3), cfg)
+    torch.rand(1000)  # another run consumed random numbers in between
+    second = seeded_model(lambda: torch.nn.Linear(4, 3), cfg)
+    assert torch.equal(first.weight, second.weight)
+    other = seeded_model(lambda: torch.nn.Linear(4, 3), FinetuneConfig(seed=14))
+    assert not torch.equal(first.weight, other.weight)
+    torch.use_deterministic_algorithms(False)

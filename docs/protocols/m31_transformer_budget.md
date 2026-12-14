@@ -74,3 +74,27 @@ Changes, decided before the next run:
 - `torch.use_deterministic_algorithms(True)` without `warn_only`: any remaining non-deterministic op
   stops the run at once.
 - Gate, comparisons and selection unchanged.
+
+## Amendment 3 (2026-12-15, after the third failed gate; merged before the next run)
+The Amendment 2 run was started by the owner on Kaggle (an interactive session on T4 x2, then a
+"Save & Run All" version, both ended in error; log read through the workflow's fetch mode, run
+[49376070188](https://github.com/itsmarcusduong/vi-fakeguard/actions/runs/49376070188)). The gate
+failed again: the two deterministic re-runs of seed 13 gave dev macro-F1 0.4974 and 0.4842, and
+PyTorch reported no non-deterministic operation.
+
+Cause, found in the code: the runner built the model before setting the seed. The classification
+head of XLM-R is initialised at random when the model is built, so its starting weights depended
+on whatever had used the random generator before, not on the seed. The CPU test missed it because
+it loaded the same initial weights for both runs. The explanations in Amendments 1 and 2 (GPU
+kernels) were at most part of the cause.
+
+Effect on M3 (`results/m3_transformer.json`): the three B3 seeds did not control the head
+initialisation, so they cannot be reproduced from their seed. They remain three valid runs; the
+v0.3.0 report gets a correction note.
+
+Changes, decided before the next run:
+- The seed is set immediately before the model is built (`seeded_model`), and again before
+  training as before.
+- A test checks that two models built with the same seed have identical initial weights even when
+  other random numbers are drawn in between, and different weights with another seed.
+- Everything else unchanged. If this gate fails again, M3.1 closes as FAILED and M4 uses B1.
