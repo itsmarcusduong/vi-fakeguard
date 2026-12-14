@@ -57,3 +57,20 @@ Changes, decided before any new run:
 - Everything else (15 epochs, seeds, selection, comparisons, effect on M4) is unchanged. B3e now
   differs from B3 in epochs and in deterministic kernels; the latter is not expected to change
   scores beyond seed noise, and this is stated in the report.
+
+## Amendment 2 (2026-12-11, after the second failed gate; merged before the next run)
+Run [48656860992](https://github.com/itsmarcusduong/vi-fakeguard/actions/runs/48656860992) stopped at
+the Amendment 1 gate: the two deterministic re-runs of seed 13 gave dev macro-F1 0.4720 and 0.5043,
+with different predictions. The log names the cause: PyTorch warned that the memory-efficient
+attention backward pass has no deterministic implementation, and Amendment 1 only warned on such
+ops. The gate did what it was for.
+
+Finding kept for the report: with the same seed, data order and initial weights, two runs of the M3
+configuration differed by 0.032 dev macro-F1. Differences between single runs of that size are
+noise.
+
+Changes, decided before the next run:
+- Deterministic runs load the model with plain ("eager") attention.
+- `torch.use_deterministic_algorithms(True)` without `warn_only`: any remaining non-deterministic op
+  stops the run at once.
+- Gate, comparisons and selection unchanged.

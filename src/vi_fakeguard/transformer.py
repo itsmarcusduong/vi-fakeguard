@@ -44,9 +44,8 @@ def set_seed(seed: int, deterministic: bool = False) -> None:
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.benchmark = not deterministic
     torch.backends.cudnn.deterministic = deterministic
-    # warn_only: an op without a deterministic kernel warns instead of stopping the run; the M3.1
-    # gate checks determinism directly by comparing two re-runs.
-    torch.use_deterministic_algorithms(deterministic, warn_only=True)
+    # M3.1 Amendment 2: an op without a deterministic kernel now stops the run instead of warning.
+    torch.use_deterministic_algorithms(deterministic)
 
 
 def _batches(n: int, size: int, order: Sequence[int] | None = None):
@@ -141,7 +140,7 @@ def finetune(
             scaler.step(optimizer)
             scaler.update()
             scheduler.step()
-            total += float(loss) * len(idx)
+            total += float(loss.detach()) * len(idx)
         dev_pred = predict(model, tokenizer, dev[0], cfg, device)
         score = macro_f1(dev[1], dev_pred, LABELS)
         history.append({"epoch": epoch, "train_loss": total / len(texts), "dev_macro_f1": score})
