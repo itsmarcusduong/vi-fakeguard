@@ -104,13 +104,13 @@ python scripts/run_evidence.py
 
 | Path | Contents |
 |---|---|
-| `src/vi_fakeguard/` | library code: metrics, data audit, article split loader, baselines, fine-tuning loop, sentence retrieval |
+| `src/vi_fakeguard/` | library code: metrics, data audit, article split loader, baselines, fine-tuning loop, sentence retrieval, inference (`predict.py`) |
 | `tests/` | unit tests and repository guards |
 | `scripts/` | experiment runners (`run_*.py`), release helpers, Kaggle bridge |
 | `docs/decisions/` | decision records |
 | `docs/protocols/` | experiment protocols, merged before a run |
 | `docs/reports/` | one report per release |
-| `.github/workflows/` | `ci`, `eval` (CPU runs on `results/**` branches), `release`, `kaggle`, `kaggle-collect` |
+| `.github/workflows/` | `ci`, `eval` (CPU runs on `results/**` branches), `release`, `kaggle`, `kaggle-collect`, `publish-model` (model files to a GitHub pre-release) |
 
 ## Data and licence
 

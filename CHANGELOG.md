@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+### Added
+- M5 export: `vi_fakeguard.predict` (E2 inference, checksum-verified model download), retriever serialisation, `scripts/run_export.py` (Kaggle job `m5_export`, four parity gates), `publish-model` workflow (GitHub pre-release assets).
+
 ## [0.4.0] - 2026-12-15
 
 ### Added
