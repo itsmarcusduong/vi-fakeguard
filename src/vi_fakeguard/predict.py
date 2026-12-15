@@ -14,7 +14,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from vi_fakeguard.retrieval import retrieve, vectorizer_from_dict
+from vi_fakeguard.explain import missing_items, occlusion
+from vi_fakeguard.retrieval import retrieve, retrieve_sentences, vectorizer_from_dict
 from vi_fakeguard.transformer import FinetuneConfig, encode
 
 LABEL_NAMES = ("Supported", "Refuted", "Not Enough Information")
@@ -65,6 +66,19 @@ class Verdict:
     evidence: str
 
 
+@dataclass
+class Explanation:
+    """A verdict with what it rests on (M6). ``drops[i]``: fall in the predicted label's
+    probability when sentence ``i`` is removed; ``key``: index of the largest drop (None with
+    fewer than two sentences); ``missing``: claim numbers and names absent from the evidence."""
+
+    verdict: Verdict
+    sentences: list[str]
+    drops: list[float]
+    key: int | None
+    missing: dict[str, list[str]]
+
+
 class Verifier:
     """Loads E2 once and verifies claims against an article."""
 
@@ -112,3 +126,23 @@ class Verifier:
         probs = self.probabilities([claim], [evidence])[0]
         best = max(range(len(probs)), key=probs.__getitem__)
         return Verdict(LABEL_NAMES[best], dict(zip(LABEL_NAMES, probs, strict=True)), evidence)
+
+    def explain(self, claim: str, article: str) -> Explanation:
+        """Verdict plus sentence occlusion and mismatch hints (protocol M6)."""
+        if not claim.strip() or not article.strip():
+            raise ValueError("both a claim and an article are needed")
+        sentences, _ = retrieve_sentences(self.retriever, claim, article, TOP_K)
+        evidence = " ".join(sentences)
+        others = (
+            [" ".join(s for j, s in enumerate(sentences) if j != i) for i in range(len(sentences))]
+            if len(sentences) >= 2
+            else []
+        )
+        probs = self.probabilities([claim] * (1 + len(others)), [evidence, *others])
+        occ = occlusion(probs[0], probs[1:])
+        verdict = Verdict(
+            LABEL_NAMES[occ["label"]], dict(zip(LABEL_NAMES, probs[0], strict=True)), evidence
+        )
+        return Explanation(
+            verdict, sentences, occ["drops"], occ["key"], missing_items(claim, evidence)
+        )

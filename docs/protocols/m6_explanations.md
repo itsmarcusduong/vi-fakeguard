@@ -90,3 +90,12 @@ test measures and per-claim key-sentence indices. Report: `docs/reports/v1.1.0.m
 - When retrieval missed the annotated evidence, the explanation points at a wrong sentence; the
   warning only partly covers this.
 - The hint rules are simple patterns; they miss paraphrased numbers and lower-cased names.
+
+## Amendment 1 (2026-12-16, before the run): clarifications from writing the code
+- Speed rule: the time compared with 2.0 s is the mean of single-claim `Verifier.explain` calls on
+  the first 50 dev claims, the way the demo runs; the batched time per claim is reported too.
+- Hints: numbers are compared as written after `normalize_text`, so `1.500` in the claim and `1500`
+  in the evidence count as a mismatch. Capitalised runs end at punctuation, so `Bộ Y tế` is read as
+  `Bộ Y`. Both stay as specified above; they are measured, not tuned.
+- If a hint type has no flagged or no unflagged dev claim, its difference is not computed and the
+  type is not shown.

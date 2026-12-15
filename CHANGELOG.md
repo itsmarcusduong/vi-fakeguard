@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ### Added
 - M6 protocol `docs/protocols/m6_explanations.md`: sentence occlusion and mismatch hints for the demo, each measured on dev against the annotated evidence before it is shown (#28).
+- `vi_fakeguard.explain` (sentence occlusion, mismatch hints, warning threshold), `Verifier.explain`, per-sentence retrieval, article-grouped bootstrap of a mean and of a rate difference, `scripts/run_explanations.py` (eval job `m6_explanations`, eval timeout 90 min) (#28).
 
 ## [1.0.0] - 2026-12-16
 

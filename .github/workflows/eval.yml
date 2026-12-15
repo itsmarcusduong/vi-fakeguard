@@ -22,7 +22,8 @@ jobs:
     # Docs-only commits on a results/* branch carry "[skip eval]" so the results are not re-run.
     if: ${{ !contains(github.event.head_commit.message, '[skip eval]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # m6_explanations runs three model passes per dev and test claim on CPU (about 35 min).
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,10 +45,13 @@ jobs:
             m5_demo_smoke) echo "extras=demo" >> "$GITHUB_OUTPUT"
                       echo "script=scripts/run_demo_smoke.py" >> "$GITHUB_OUTPUT"
                       echo "output=results/m5_demo_smoke.json" >> "$GITHUB_OUTPUT" ;;
+            m6_explanations) echo "extras=demo" >> "$GITHUB_OUTPUT"
+                      echo "script=scripts/run_explanations.py" >> "$GITHUB_OUTPUT"
+                      echo "output=results/m6_explanations.json" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::unknown eval job '$job'"; exit 1 ;;
           esac
           echo "job=$job" >> "$GITHUB_OUTPUT"
-      - name: Install CPU PyTorch (demo smoke check)
+      - name: Install CPU PyTorch (jobs using the published model)
         if: steps.job.outputs.extras == 'demo'
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Install
