@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-15
+
 ### Added
 - M3.1: claim-only XLM-R with 15 epochs and a reproduction gate (`scripts/run_transformer_budget.py`); Amendment 1: deterministic GPU kernels and a two-run gate after the first gate failed. Amendment 2: plain attention and strict determinism after the second gate failed. Amendment 3: seed set before the model is built (the classification head was initialised outside the seed).
 - M3.1 report generator `scripts/report_m31.py`.
