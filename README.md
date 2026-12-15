@@ -4,7 +4,7 @@ Vietnamese **claim verification**: given a statement and a news article, is the 
 *supported*, *refuted*, or is there *not enough information*? The dataset is
 [ViFactCheck](https://huggingface.co/datasets/tranthaihoa/vifactcheck) (AAAI 2025).
 
-**Status:** v0.4.0 (evidence models). Next: M5, Streamlit demo and model card for E2.
+**Status:** v1.0.0: all planned milestones (M1-M5) done; Streamlit demo and model card for E2.
 
 Claim verification is narrower than "fake news detection": the system checks a claim against a text
 it is given. It does not decide on its own whether a piece of news is true.
