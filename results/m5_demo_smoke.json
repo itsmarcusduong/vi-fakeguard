@@ -1,0 +1,29 @@
+{
+ "experiment": "m5_demo_smoke",
+ "protocol": "docs/protocols/m5_export.md",
+ "release_tag": "e2-model-v1",
+ "git_commit": "9f847cbee14d811ae83d755665d2d6777a6112af",
+ "created_utc": "2026-12-15T17:28:50+00:00",
+ "environment": {
+  "python": "3.12.16",
+  "runner": "GitHub Actions 1000000957",
+  "run_id": "49601553078",
+  "libraries": {
+   "scikit-learn": "1.10.0",
+   "scipy": "1.18.1",
+   "numpy": "2.5.5",
+   "datasets": "5.2.0",
+   "transformers": "5.24.0",
+   "torch": "2.15.0+cpu"
+  }
+ },
+ "cpu_gate": {
+  "rule": "agreement >= 0.99 and |macro-F1 difference| <= 0.005",
+  "agreement": 1.0,
+  "macro_f1_difference": 0.0,
+  "passed": true
+ },
+ "cpu_seconds_per_claim": 0.32,
+ "streamlit_health": true,
+ "status": "complete"
+}
