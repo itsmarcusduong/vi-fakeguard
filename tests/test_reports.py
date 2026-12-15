@@ -102,3 +102,47 @@ def test_m31_stored_scores_equal_recomputed_scores_and_gate_holds():
 
 def test_m31_reference_follows_the_dev_rule():
     assert report_m31.m4_reference(*report_m31.load()) == "B1"
+
+
+_spec4 = importlib.util.spec_from_file_location("report_m4", ROOT / "scripts" / "report_m4.py")
+report_m4 = importlib.util.module_from_spec(_spec4)
+_spec4.loader.exec_module(report_m4)
+
+
+def test_m4_report_and_readme_tables_match_results():
+    loaded = report_m4.load()
+    report = (ROOT / "docs" / "reports" / "v0.4.0.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m4.tables(*loaded):
+        assert table in report
+    for table in report_m4.readme_tables(*loaded):
+        assert table in readme
+
+
+def test_m4_stored_scores_equal_recomputed_scores():
+    from vi_fakeguard.metrics import macro_f1
+
+    base, _, m4 = report_m4.load()
+    for variant in m4["variants"].values():
+        assert len(variant["seeds"]) == 3
+        for seed in variant["seeds"].values():
+            for split in ("dev", "test"):
+                gold = base["rows"][split]["gold"]
+                pred = seed["predictions"][split]
+                assert round(macro_f1(gold, pred, (0, 1, 2)), 4) == seed[split]["macro_f1"]
+    assert m4["reproduction_gate"]["passed"] and m4["status"] == "complete"
+
+
+def test_m4_decision_follows_the_protocol_rule():
+    assert report_m4.decision(*report_m4.load()) == {"E1": True, "E2": True}
+
+
+def test_m4_decision_needs_both_references(monkeypatch):
+    loaded = report_m4.load()
+
+    def fake_interval(base, sys_, a, b, split):
+        # E beats B1 but ties B3e
+        return {"low": 0.01 if a == "B1" else -0.01, "high": 0.1, "delta": 0.05}
+
+    monkeypatch.setattr(report_m4, "interval", fake_interval)
+    assert report_m4.decision(*loaded) == {"E1": False, "E2": False}
