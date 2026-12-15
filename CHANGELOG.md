@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ### Added
 - M4: claim + evidence pairs for the fine-tuning loop, in-article sentence retrieval, `scripts/run_evidence.py` (Kaggle job `m4_evidence`).
+- M4 results and report generator `scripts/report_m4.py`; ADR-0005 (E2 is the served system).
+
+### Found
+- Evidence helps far beyond the claim: test macro-F1 0.818 with gold evidence (E1) and 0.693 with two retrieved article sentences (E2), against 0.516 for the claim-only XLM-R.
 
 ## [0.3.1] - 2026-12-15
 
