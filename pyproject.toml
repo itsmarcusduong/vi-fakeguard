@@ -26,6 +26,15 @@ baselines = [
 ]
 # Pinned so the GPU runs are comparable; torch comes from the Kaggle image.
 transformer = ["datasets>=3.0", "huggingface_hub>=0.24", "transformers==5.24.0", "numpy>=1.24"]
+# M4: transformer plus the sentence retriever (scikit-learn). transformers 5.24 needs Python >= 3.11;
+# the GPU runs use 3.12 on Kaggle, and the unit tests do not import transformers.
+evidence = [
+  "datasets>=3.0",
+  "huggingface_hub>=0.24",
+  "transformers==5.24.0",
+  "numpy>=1.24",
+  "scikit-learn>=1.3",
+]
 dev = ["pytest", "pytest-cov", "ruff"]
 
 [tool.hatch.build.targets.wheel]

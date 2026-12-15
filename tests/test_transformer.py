@@ -104,3 +104,22 @@ def test_seeded_model_makes_initialisation_depend_on_the_seed_only():
     other = seeded_model(lambda: torch.nn.Linear(4, 3), FinetuneConfig(seed=14))
     assert not torch.equal(first.weight, other.weight)
     torch.use_deterministic_algorithms(False)
+
+
+def test_encode_truncates_only_the_evidence_of_pairs():
+    from vi_fakeguard.transformer import FinetuneConfig, encode
+
+    calls = []
+
+    def tokenizer(*args, **kwargs):
+        calls.append((args, kwargs))
+        return "batch"
+
+    cfg = FinetuneConfig(max_length=256)
+    assert encode(tokenizer, [("claim a", "evidence a"), ("claim b", "evidence b")], cfg) == "batch"
+    args, kwargs = calls[-1]
+    assert args == (["claim a", "claim b"], ["evidence a", "evidence b"])
+    assert kwargs["truncation"] == "only_second" and kwargs["max_length"] == 256
+    encode(tokenizer, ["claim a"], cfg)
+    args, kwargs = calls[-1]
+    assert args == (["claim a"],) and kwargs["truncation"] is True
