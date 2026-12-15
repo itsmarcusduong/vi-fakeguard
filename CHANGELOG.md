@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
 ### Added
 - M4: claim + evidence pairs for the fine-tuning loop, in-article sentence retrieval, `scripts/run_evidence.py` (Kaggle job `m4_evidence`).
 - M4 results and report generator `scripts/report_m4.py`; ADR-0005 (E2 is the served system).
