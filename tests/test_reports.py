@@ -210,3 +210,13 @@ def test_m6_run_passed_its_gate_and_decided_on_dev_only():
     )
     for key in ("occlusion_wording", "show_hints", "explain_on_demand"):
         assert redo[key] == results["decisions"][key]
+
+
+def test_m6_model_card_tables_match_results():
+    results = report_m6.load()
+    card = (ROOT / "docs" / "MODEL_CARD.md").read_text(encoding="utf-8")
+    for table in report_m6.tables(results):
+        assert table in card
+    warning = results["dev"]["warning"]
+    assert f"{1 - warning['share_warned']:.1%}" in card
+    assert f"{1 - warning['accuracy_not_warned']:.1%}" in card

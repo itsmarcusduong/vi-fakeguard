@@ -95,18 +95,24 @@ rules, not the model: they flag claims that are more often not Supported, on dev
 
 ## Demo
 
-A Streamlit app checks a claim against an article you paste, with the sentences the model read
-([model card](docs/MODEL_CARD.md)). Needs Python 3.11 or newer; the first run downloads the model
-files (about 1.1 GB) from the GitHub pre-release `e2-model-v1` and checks their SHA-256.
+A Streamlit app checks a claim against an article you paste. Next to the verdict it shows the two
+sentences the model read, marks the one the verdict relied on most, gives hints when a number or a
+name in the claim is not in those sentences, and warns when the verdict is unsure (how each was
+checked: Explanations above and the [model card](docs/MODEL_CARD.md)). Needs Python 3.11 or newer;
+the first run downloads the model files (about 1.1 GB) from the GitHub pre-release `e2-model-v1`
+and checks their SHA-256.
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -e ".[demo]"
-streamlit run app/streamlit_app.py
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e ".[demo]"
+python -m streamlit run app/streamlit_app.py
 ```
 
 On a clean GitHub runner the published model gives exactly the dev predictions measured in M4, at
-about 0.3 seconds per claim on CPU ([v1.0.0 report](docs/reports/v1.0.0.md)).
+about 0.3 seconds per claim on CPU with the explanations ([v1.0.0 report](docs/reports/v1.0.0.md),
+`results/m6_explanations.json`).
 
 The milestones and their done criteria are in [PLAN.md](PLAN.md); data and metric rules are in
 [docs/EVALUATION.md](docs/EVALUATION.md).
