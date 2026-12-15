@@ -70,3 +70,35 @@ def test_m3_tables_change_when_predictions_change():
 def test_m3_reference_follows_the_protocol_rule():
     base, trans = report_m3.load()
     assert report_m3.m4_reference(base, trans) == "B1"
+
+
+_spec31 = importlib.util.spec_from_file_location("report_m31", ROOT / "scripts" / "report_m31.py")
+report_m31 = importlib.util.module_from_spec(_spec31)
+_spec31.loader.exec_module(report_m31)
+
+
+def test_m31_report_and_readme_tables_match_results():
+    loaded = report_m31.load()
+    report = (ROOT / "docs" / "reports" / "v0.3.1.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m31.tables(*loaded):
+        assert table in report
+    for table in report_m31.readme_tables(*loaded):
+        assert table in readme
+
+
+def test_m31_stored_scores_equal_recomputed_scores_and_gate_holds():
+    from vi_fakeguard.metrics import macro_f1
+
+    base, _, m31 = report_m31.load()
+    for seed in m31["seeds"].values():
+        for split in ("dev", "test"):
+            gold = base["rows"][split]["gold"]
+            pred = seed["predictions"][split]
+            assert round(macro_f1(gold, pred, (0, 1, 2)), 4) == seed[split]["macro_f1"]
+    gate = m31["reproduction_gate"]
+    assert gate["passed"] and gate["rerun_dev_macro_f1"][0] == gate["rerun_dev_macro_f1"][1]
+
+
+def test_m31_reference_follows_the_dev_rule():
+    assert report_m31.m4_reference(*report_m31.load()) == "B1"

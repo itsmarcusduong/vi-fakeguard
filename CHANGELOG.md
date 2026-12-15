@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ### Added
 - M3.1: claim-only XLM-R with 15 epochs and a reproduction gate (`scripts/run_transformer_budget.py`); Amendment 1: deterministic GPU kernels and a two-run gate after the first gate failed. Amendment 2: plain attention and strict determinism after the second gate failed. Amendment 3: seed set before the model is built (the classification head was initialised outside the seed).
+- M3.1 report generator `scripts/report_m31.py`.
+
+### Found
+- With 15 epochs a claim-only XLM-R beats the claim-only TF-IDF on test (+0.060 macro-F1, [+0.030, +0.092]); on dev the difference is a tie.
+
+### Fixed
+- The transformer runner built the model before setting the seed, so the classification head ignored the seed (M3 B3 numbers are not reproducible by seed; correction note in the v0.3.0 report).
 
 ## [0.3.0] - 2026-12-11
 
