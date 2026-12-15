@@ -220,3 +220,9 @@ def test_m6_model_card_tables_match_results():
     warning = results["dev"]["warning"]
     assert f"{1 - warning['share_warned']:.1%}" in card
     assert f"{1 - warning['accuracy_not_warned']:.1%}" in card
+
+
+def test_m6_report_tables_match_results():
+    report = (ROOT / "docs" / "reports" / "v1.1.0.md").read_text(encoding="utf-8")
+    for table in report_m6.tables(report_m6.load()):
+        assert table in report
