@@ -146,3 +146,33 @@ def test_m4_decision_needs_both_references(monkeypatch):
 
     monkeypatch.setattr(report_m4, "interval", fake_interval)
     assert report_m4.decision(*loaded) == {"E1": False, "E2": False}
+
+
+_spec5 = importlib.util.spec_from_file_location("report_m5", ROOT / "scripts" / "report_m5.py")
+report_m5 = importlib.util.module_from_spec(_spec5)
+_spec5.loader.exec_module(report_m5)
+
+
+def test_model_card_and_report_tables_match_results():
+    tables = report_m5.tables(*report_m5.load())
+    card = (ROOT / "docs" / "MODEL_CARD.md").read_text(encoding="utf-8")
+    report = (ROOT / "docs" / "reports" / "v1.0.0.md").read_text(encoding="utf-8")
+    for table in tables:
+        assert table in card
+    for table in tables[1:]:
+        assert table in report
+
+
+def test_published_model_passed_every_gate():
+    export, smoke = report_m5.load()
+    assert export["status"] == smoke["status"] == "complete"
+    assert export["retrain_gate"]["passed"] and export["reload_gate"]["passed"]
+    assert export["retrieval_parity"] and smoke["cpu_gate"]["passed"] and smoke["streamlit_health"]
+
+
+def test_readme_headline_numbers_match_results():
+    s = report_m4.systems(*report_m4.load())
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    headline = readme.split("**In short:**", 1)[1].split("\n\n", 1)[0]
+    assert f"{s['E2']['test']['macro_f1']:.3f}" in headline
+    assert f"{s['B3e']['test']['macro_f1']:.3f}" in headline
