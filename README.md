@@ -82,13 +82,15 @@ python scripts/run_baselines.py
 pip install -e ".[transformer]"   # needs PyTorch and a GPU
 python scripts/run_transformer.py
 python scripts/run_transformer_budget.py   # M3.1, 15 epochs
+pip install -e ".[evidence]"      # M4: claim + evidence
+python scripts/run_evidence.py
 ```
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `src/vi_fakeguard/` | library code: metrics, data audit, article split loader, baselines, fine-tuning loop |
+| `src/vi_fakeguard/` | library code: metrics, data audit, article split loader, baselines, fine-tuning loop, sentence retrieval |
 | `tests/` | unit tests and repository guards |
 | `scripts/` | experiment runners (`run_*.py`), release helpers, Kaggle bridge |
 | `docs/decisions/` | decision records |

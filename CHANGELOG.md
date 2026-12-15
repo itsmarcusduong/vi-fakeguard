@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+### Added
+- M4: claim + evidence pairs for the fine-tuning loop, in-article sentence retrieval, `scripts/run_evidence.py` (Kaggle job `m4_evidence`).
+
 ## [0.3.1] - 2026-12-15
 
 ### Added

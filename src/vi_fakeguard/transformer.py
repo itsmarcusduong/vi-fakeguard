@@ -58,6 +58,30 @@ def seeded_model(make_model: Callable, cfg: FinetuneConfig):
     return make_model()
 
 
+def encode(tokenizer: Callable, inputs: Sequence, cfg: FinetuneConfig):
+    """Tokenise a batch of claims, or of (claim, evidence) pairs.
+
+    For pairs only the evidence is truncated, so the claim is always read in full (M4).
+    """
+    if inputs and isinstance(inputs[0], tuple):
+        first, second = zip(*inputs, strict=True)
+        return tokenizer(
+            list(first),
+            list(second),
+            truncation="only_second",
+            max_length=cfg.max_length,
+            padding=True,
+            return_tensors="pt",
+        )
+    return tokenizer(
+        list(inputs),
+        truncation=True,
+        max_length=cfg.max_length,
+        padding=True,
+        return_tensors="pt",
+    )
+
+
 def _batches(n: int, size: int, order: Sequence[int] | None = None):
     order = list(order) if order is not None else list(range(n))
     for start in range(0, n, size):
@@ -73,13 +97,7 @@ def predict(
     out: list[int] = []
     with torch.no_grad():
         for idx in _batches(len(texts), cfg.batch_size * 2):
-            enc = tokenizer(
-                [texts[i] for i in idx],
-                truncation=True,
-                max_length=cfg.max_length,
-                padding=True,
-                return_tensors="pt",
-            ).to(device)
+            enc = encode(tokenizer, [texts[i] for i in idx], cfg).to(device)
             with torch.autocast(device_type=device.type, enabled=device.type == "cuda"):
                 logits = model(**enc).logits
             out.extend(int(y) for y in logits.argmax(dim=-1).tolist())
@@ -133,13 +151,7 @@ def finetune(
         rng.shuffle(order)
         total = 0.0
         for idx in _batches(len(texts), cfg.batch_size, order):
-            enc = tokenizer(
-                [texts[i] for i in idx],
-                truncation=True,
-                max_length=cfg.max_length,
-                padding=True,
-                return_tensors="pt",
-            ).to(device)
+            enc = encode(tokenizer, [texts[i] for i in idx], cfg).to(device)
             target = torch.tensor([labels[i] for i in idx], device=device)
             with torch.autocast(device_type=device.type, enabled=device.type == "cuda"):
                 loss = torch.nn.functional.cross_entropy(model(**enc).logits, target)

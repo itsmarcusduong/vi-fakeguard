@@ -37,10 +37,17 @@ def summary(per_seed: dict[str, dict], split: str) -> dict:
     return {"mean": round(statistics.mean(values), 4), "min": min(values), "max": max(values)}
 
 
+def claim_only(part: dict) -> list[str]:
+    return list(part["Statement"])
+
+
 def finetune_seeds(
-    split, cfgs, model_name, revision, device
+    split, cfgs, model_name, revision, device, inputs=claim_only
 ) -> dict[str, dict]:  # pragma: no cover
-    """Fine-tune one model per config on the claim; test is predicted once per config."""
+    """Fine-tune one model per config; test is predicted once per config.
+
+    ``inputs`` maps a split part to model inputs: claims, or (claim, evidence) pairs (M4).
+    """
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
@@ -64,12 +71,12 @@ def finetune_seeds(
         model, history, dev_pred = finetune(
             model,
             tokenizer,
-            (train["Statement"], [int(y) for y in train["labels"]]),
-            (dev["Statement"], [int(y) for y in dev["labels"]]),
+            (inputs(train), [int(y) for y in train["labels"]]),
+            (inputs(dev), [int(y) for y in dev["labels"]]),
             cfg,
             device,
         )
-        test_pred = predict(model, tokenizer, test["Statement"], cfg, device)
+        test_pred = predict(model, tokenizer, inputs(test), cfg, device)
         per_seed[str(cfg.seed)] = {
             "history": history,
             "seconds": round(time.perf_counter() - start, 1),
