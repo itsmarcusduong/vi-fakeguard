@@ -122,7 +122,7 @@ demo's code path on dev; it runs on GitHub Actions (`results/m5_demo_smoke` bran
 
 | Path | Contents |
 |---|---|
-| `src/vi_fakeguard/` | library code: metrics, data audit, article split loader, baselines, fine-tuning loop, sentence retrieval, inference (`predict.py`) |
+| `src/vi_fakeguard/` | library code: metrics, data audit, article split loader, baselines, fine-tuning loop, sentence retrieval, inference (`predict.py`), verdict explanations (`explain.py`) |
 | `app/` | Streamlit demo |
 | `tests/` | unit tests and repository guards |
 | `scripts/` | experiment runners (`run_*.py`), release helpers, Kaggle bridge |

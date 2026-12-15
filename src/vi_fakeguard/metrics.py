@@ -83,3 +83,72 @@ def paired_group_bootstrap(
         "low": samples[int(0.025 * (resamples - 1))],
         "high": samples[round(0.975 * (resamples - 1))],
     }
+
+
+def _clusters(groups: Sequence[Hashable]) -> list[list[int]]:
+    rows_by_group: dict[Hashable, list[int]] = {}
+    for row, group in enumerate(groups):
+        rows_by_group.setdefault(group, []).append(row)
+    clusters = list(rows_by_group.values())
+    if len(clusters) < 2:
+        raise ValueError("need at least two groups")
+    return clusters
+
+
+def group_bootstrap_mean(
+    values: Sequence[float], groups: Sequence[Hashable], resamples: int = 2000, seed: int = 42
+) -> dict[str, float]:
+    """Mean of ``values`` with a 95% percentile interval, resampling groups with replacement."""
+    _check(values, groups)
+    clusters = _clusters(groups)
+    rng = random.Random(seed)
+    samples = []
+    for _ in range(resamples):
+        rows = [r for c in rng.choices(clusters, k=len(clusters)) for r in c]
+        samples.append(sum(values[r] for r in rows) / len(rows))
+    samples.sort()
+    return {
+        "value": sum(values) / len(values),
+        "low": samples[int(0.025 * (resamples - 1))],
+        "high": samples[round(0.975 * (resamples - 1))],
+    }
+
+
+def group_bootstrap_rate_difference(
+    outcome: Sequence[int],
+    flag: Sequence[bool],
+    groups: Sequence[Hashable],
+    resamples: int = 2000,
+    seed: int = 42,
+) -> dict[str, float]:
+    """Mean outcome among flagged rows minus among unflagged rows, with a 95% group interval.
+
+    Resamples in which one side is empty are skipped; how many were used is returned.
+    """
+    _check(outcome, flag, groups)
+
+    def diff(rows: Sequence[int]) -> float | None:
+        on = [outcome[r] for r in rows if flag[r]]
+        off = [outcome[r] for r in rows if not flag[r]]
+        if not on or not off:
+            return None
+        return sum(on) / len(on) - sum(off) / len(off)
+
+    full = diff(range(len(outcome)))
+    if full is None:
+        raise ValueError("need both flagged and unflagged rows")
+    clusters = _clusters(groups)
+    rng = random.Random(seed)
+    samples = []
+    for _ in range(resamples):
+        d = diff([r for c in rng.choices(clusters, k=len(clusters)) for r in c])
+        if d is not None:
+            samples.append(d)
+    samples.sort()
+    n = len(samples)
+    return {
+        "delta": full,
+        "low": samples[int(0.025 * (n - 1))],
+        "high": samples[round(0.975 * (n - 1))],
+        "resamples_used": n,
+    }

@@ -26,6 +26,34 @@ def fit_vectorizer(train_contexts: Sequence[str]):
     return TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True).fit(sentences)
 
 
+def rank_sentences(vectorizer, claim: str, sentences: Sequence[str], k: int) -> list[int]:
+    """Indices of the ``k`` sentences most similar to ``claim``, most similar first.
+
+    Ties keep the earlier sentence.
+    """
+    if k < 1:
+        raise ValueError("k must be at least 1")
+    if not sentences:
+        return []
+    vectors = vectorizer.transform([normalize_text(s) for s in sentences])
+    query = vectorizer.transform([normalize_text(claim)])
+    sims = (vectors @ query.T).toarray().ravel()
+    return sorted(range(len(sentences)), key=lambda i: (-sims[i], i))[:k]
+
+
+def retrieve_sentences(vectorizer, claim: str, context: str, k: int) -> tuple[list[str], int]:
+    """The retrieved sentences in article order, and the position among them of the top-ranked one.
+
+    An empty context gives ``([], -1)``.
+    """
+    sentences = split_sentences(context)
+    ranked = rank_sentences(vectorizer, claim, sentences, k)
+    if not ranked:
+        return [], -1
+    chosen = sorted(ranked)
+    return [sentences[i] for i in chosen], chosen.index(ranked[0])
+
+
 def retrieve(vectorizer, claim: str, context: str, k: int) -> str:
     """The ``k`` sentences of ``context`` most similar to ``claim``, joined in article order.
 
@@ -33,14 +61,7 @@ def retrieve(vectorizer, claim: str, context: str, k: int) -> str:
     """
     if k < 1:
         raise ValueError("k must be at least 1")
-    sentences = split_sentences(context)
-    if not sentences:
-        return ""
-    vectors = vectorizer.transform([normalize_text(s) for s in sentences])
-    query = vectorizer.transform([normalize_text(claim)])
-    sims = (vectors @ query.T).toarray().ravel()
-    ranked = sorted(range(len(sentences)), key=lambda i: (-sims[i], i))[:k]
-    return " ".join(sentences[i] for i in sorted(ranked))
+    return " ".join(retrieve_sentences(vectorizer, claim, context, k)[0])
 
 
 def token_recall(gold: str, retrieved: str) -> float:
