@@ -9,6 +9,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 - `vi_fakeguard.explain` (sentence occlusion, mismatch hints, warning threshold), `Verifier.explain`, per-sentence retrieval, article-grouped bootstrap of a mean and of a rate difference, `scripts/run_explanations.py` (eval job `m6_explanations`, eval timeout 90 min) (#28).
 - M6 results `results/m6_explanations.json` (eval run 49619116800): gate passed; key sentence agrees with the annotated evidence on 0.713 of informative test claims; both hint types and a warning below 0.90 shown; `scripts/report_m6.py` and README section (#28).
 
+### Changed
+- Demo shows the key sentence with its probability drop, number and name hints and a low-confidence warning below 0.90, as decided in M6 (`vi_fakeguard.explain.DEMO`, checked against the results file); model card section on explanations; README demo commands use a virtual environment and `python -m` (#28).
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

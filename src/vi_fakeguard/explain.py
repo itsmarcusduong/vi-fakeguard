@@ -118,3 +118,13 @@ def warning_stats(max_prob: Sequence[float], correct: Sequence[bool], t: float) 
         "accuracy_warned": sum(below) / len(below) if below else None,
         "accuracy_not_warned": sum(above) / len(above) if above else None,
     }
+
+
+# What the demo shows, as decided by the M6 run on dev (results/m6_explanations.json, "decisions").
+# tests/test_app.py checks these values against that file.
+DEMO = {
+    "occlusion_wording": "relied_on_most",
+    "show_hints": {"numbers": True, "names": True},
+    "warning_threshold": 0.9,
+    "explain_on_demand": False,
+}
