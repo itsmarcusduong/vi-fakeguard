@@ -11,7 +11,7 @@ evidence.
 | M3 Baselines | v0.3.0 | protocol merged first; majority class, claim-only TF-IDF, claim+evidence TF-IDF and a claim-only transformer compared on dev; selected systems run once on test with article-level intervals | Done - #8, `results/m3_baselines.json`, `results/m3_transformer.json`; M4 reference: B1 |
 | M3.1 Transformer budget (optional) | v0.3.1 | new protocol: B3 with a larger training budget, chosen on dev, because every seed stopped at the last epoch | Done - #12, `results/m31_transformer_budget.json`; gate passed on the fourth attempt (three amendments); M4 reference by rule: B1 |
 | M4 Evidence models | v0.4.0 | protocol merged first; a transformer with gold evidence (E1) and with evidence retrieved from the article (E2), each against B1 and B3e; one factor changed per variant; error analysis; decision rule applied once on test | Done - #19, `results/m4_evidence.json`; E1 and E2 useful; E2 served in M5 (ADR-0005) |
-| M5 Demo + model card | v1.0.0 | demo runs from a clean clone; model card states intended use and limits; README quick start verified | Planned |
+| M5 Demo + model card | v1.0.0 | E2 re-trained and exported with parity gates (protocol `docs/protocols/m5_export.md`) and published as a GitHub Release asset; Streamlit demo runs from a clean clone with the published files; model card states intended use and limits; README quick start verified | In progress (#23) |
 
 Out of scope: image or multimodal input, data collection or crawling, and judging news without a
 reference article (see ADR-0001).

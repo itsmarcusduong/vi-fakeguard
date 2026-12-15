@@ -49,3 +49,27 @@ def token_recall(gold: str, retrieved: str) -> float:
     if not gold_tokens:
         return 0.0
     return len(gold_tokens & set(normalize_text(retrieved).split())) / len(gold_tokens)
+
+
+def vectorizer_to_dict(vectorizer) -> dict:
+    """Everything needed to rebuild a fitted vectoriser, as plain JSON types."""
+    return {
+        "ngram_range": list(vectorizer.ngram_range),
+        "sublinear_tf": bool(vectorizer.sublinear_tf),
+        "vocabulary": {term: int(i) for term, i in vectorizer.vocabulary_.items()},
+        "idf": [float(x) for x in vectorizer.idf_],
+    }
+
+
+def vectorizer_from_dict(data: dict):
+    """Rebuild a vectoriser saved by ``vectorizer_to_dict``; no refitting."""
+    import numpy as np
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    vectorizer = TfidfVectorizer(
+        ngram_range=tuple(data["ngram_range"]),
+        sublinear_tf=data["sublinear_tf"],
+        vocabulary=data["vocabulary"],
+    )
+    vectorizer.idf_ = np.asarray(data["idf"], dtype=np.float64)
+    return vectorizer
