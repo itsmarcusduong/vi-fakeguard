@@ -41,9 +41,15 @@ jobs:
             m3_baselines) echo "extras=baselines" >> "$GITHUB_OUTPUT"
                       echo "script=scripts/run_baselines.py" >> "$GITHUB_OUTPUT"
                       echo "output=results/m3_baselines.json" >> "$GITHUB_OUTPUT" ;;
+            m5_demo_smoke) echo "extras=demo" >> "$GITHUB_OUTPUT"
+                      echo "script=scripts/run_demo_smoke.py" >> "$GITHUB_OUTPUT"
+                      echo "output=results/m5_demo_smoke.json" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::unknown eval job '$job'"; exit 1 ;;
           esac
           echo "job=$job" >> "$GITHUB_OUTPUT"
+      - name: Install CPU PyTorch (demo smoke check)
+        if: steps.job.outputs.extras == 'demo'
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Install
         run: pip install -e ".[${{ steps.job.outputs.extras }}]"
       - name: Run
