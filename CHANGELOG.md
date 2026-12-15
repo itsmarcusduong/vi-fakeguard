@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow [PLAN.m
 
 ## [Unreleased]
 
+### Added
+- M6 protocol `docs/protocols/m6_explanations.md`: sentence occlusion and mismatch hints for the demo, each measured on dev against the annotated evidence before it is shown (#28).
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
