@@ -1,6 +1,7 @@
 """Report and README tables must be exactly what the report script prints from the results."""
 
 import importlib.util
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
@@ -176,3 +177,36 @@ def test_readme_headline_numbers_match_results():
     headline = readme.split("**In short:**", 1)[1].split("\n\n", 1)[0]
     assert f"{s['E2']['test']['macro_f1']:.3f}" in headline
     assert f"{s['B3e']['test']['macro_f1']:.3f}" in headline
+
+
+_spec6 = importlib.util.spec_from_file_location("report_m6", ROOT / "scripts" / "report_m6.py")
+report_m6 = importlib.util.module_from_spec(_spec6)
+_spec6.loader.exec_module(report_m6)
+
+
+def test_m6_readme_tables_match_results():
+    results = report_m6.load()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m6.readme_tables(results):
+        assert table in readme
+
+
+def test_m6_run_passed_its_gate_and_decided_on_dev_only():
+    results = report_m6.load()
+    assert results["status"] == "complete" and results["gate"]["passed"]
+    sys_path = str(ROOT / "scripts")
+    if sys_path not in sys.path:
+        sys.path.insert(0, sys_path)
+    spec = importlib.util.spec_from_file_location(
+        "run_explanations", ROOT / "scripts" / "run_explanations.py"
+    )
+    run = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run)
+    dev = dict(results["dev"])
+    # recompute decisions A and B from the stored dev measures (C needs per-claim inputs)
+    redo = run.decide(
+        {**dev, "warning_inputs": {"max_prob": [1.0], "correct": [True]}},
+        results["speed"]["seconds_per_claim_single"],
+    )
+    for key in ("occlusion_wording", "show_hints", "explain_on_demand"):
+        assert redo[key] == results["decisions"][key]
